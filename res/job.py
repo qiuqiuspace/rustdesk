@@ -15,7 +15,11 @@ logging.basicConfig(
 )
 
 # The URL of your Flask server
-BASE_URL = os.getenv("BASE_URL") or "http://localhost:5000"
+env_url = os.getenv("BASE_URL")
+if not env_url or env_url == "-2" or not env_url.startswith("http"):
+    BASE_URL = "" # 设置为空，作为没有服务器的标志
+else:
+    BASE_URL = env_url
 
 # The secret key for API authentication
 SECRET_KEY = os.getenv("SECRET_KEY") or "worldpeace2024"
@@ -150,6 +154,9 @@ def sign(file_path):
 
 
 def sign_one_file(file_path):
+    if not BASE_URL:
+        logging.warning(f"Skipping signing for {file_path} (No Signing Server defined)")
+        return True
     logging.info(f"Signing {file_path}")
     res = create("sign", file_path)
     logging.info(f"Uploaded {file_path}")
